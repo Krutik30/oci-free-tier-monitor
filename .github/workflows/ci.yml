@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Build, test and smoke test (linux amd64)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Reported but not blocking: the code was written without a local toolchain,
+      # so run `cargo fmt` once and commit the result to make this step clean.
+      - name: Formatting (informational)
+        continue-on-error: true
+        run: cargo fmt --all -- --check
+
+      - name: Build
+        run: cargo build --all-targets
+
+      - name: Clippy (informational)
+        continue-on-error: true
+        run: cargo clippy --all-targets
+
+      - name: Unit and integration tests
+        run: cargo test
+
+      - name: End-to-end smoke test
+        run: bash scripts/smoke-test.sh target/debug/infrapulse
+
+      - name: Shellcheck deploy scripts
+        run: shellcheck deploy/*.sh scripts/*.sh
+
+      - name: Dashboard JavaScript syntax
+        run: node --check web/app.js
+
+      # Commit this file from a green run to pin dependency versions.
+      - name: Upload resolved Cargo.lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cargo.lock
+          path: Cargo.lock

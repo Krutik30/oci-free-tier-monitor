@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>InfraPulse</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="boot" class="boot">Loading InfraPulse…</div>
+
+  <section id="login-view" class="login hidden" aria-label="Sign in">
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="brand brand-lg"><img src="/favicon.svg" alt="" width="28" height="28"> InfraPulse</div>
+      <p class="muted">Sign in to view this host.</p>
+      <label>Username
+        <input name="username" autocomplete="username" value="admin" required maxlength="64">
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" required maxlength="1024">
+      </label>
+      <button type="submit" class="primary">Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+      <p class="muted small">Forgot the password? On the server run<br><code>sudo -u infrapulse /opt/infrapulse/infrapulse reset-password</code></p>
+    </form>
+  </section>
+
+  <div id="app-view" class="shell hidden">
+    <header class="topbar">
+      <a class="brand" href="#/overview"><img src="/favicon.svg" alt="" width="22" height="22"> InfraPulse</a>
+      <span id="host-label" class="host-label"></span>
+      <span id="health-pill" class="pill">…</span>
+      <button id="nav-toggle" class="ghost nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+      <button id="logout" class="ghost">Sign out</button>
+    </header>
+    <nav id="nav" class="nav" aria-label="Main">
+      <a href="#/overview" data-page="overview">Overview</a>
+      <a href="#/infrastructure" data-page="infrastructure">Infrastructure</a>
+      <a href="#/processes" data-page="processes">Processes &amp; Services</a>
+      <a href="#/advisor" data-page="advisor">Deployment Advisor</a>
+      <a href="#/settings" data-page="settings">Settings</a>
+    </nav>
+    <main id="page" class="page"></main>
+    <footer class="footer"><span id="updated"></span><span id="version"></span></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+# InfraPulse systemd unit.
+# Installed to /etc/systemd/system/infrapulse.service by install.sh and
+# replaced by update.sh. Put local changes in a drop-in instead
+# (`sudo systemctl edit infrapulse`) so updates do not overwrite them.
+
+[Unit]
+Description=InfraPulse infrastructure monitor
+Documentation=file:/opt/infrapulse/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=infrapulse
+Group=infrapulse
+EnvironmentFile=-/etc/infrapulse/infrapulse.env
+ExecStart=/opt/infrapulse/infrapulse serve --config /etc/infrapulse/infrapulse.env
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+# Keep the monitor itself small.
+MemoryMax=160M
+TasksMax=64
+Nice=5
+
+# Data lives in /var/lib/infrapulse (created by systemd, mode 0700).
+StateDirectory=infrapulse
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening. InfraPulse only reads system state; it needs no privileges.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+# AF_NETLINK is needed by `ip -j addr`; AF_UNIX by systemctl and the Docker socket.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+# Do NOT set ProtectProc=invisible: InfraPulse must see all processes.
+
+[Install]
+WantedBy=multi-user.target
