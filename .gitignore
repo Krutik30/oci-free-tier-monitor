@@ -1,6 +1,88 @@
+
+# ==========================================
+# InfraPulse - Git Ignore
+# ==========================================
+
+# ---- Environment & secrets ----
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*.secret
+
+# ---- Rust build artifacts ----
 /target/
+**/target/
+Cargo.lock.tmp
+
+# ---- SQLite database & runtime data ----
 /data/
-/dist/
 *.db
+*.db-journal
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+
+# ---- Logs ----
+*.log
+logs/
+*.log.*
+
+# ---- Backups ----
+*.bak
+*.backup
+*.old
+*.previous
+backups/
+backup-before-update/
+
+# ---- Runtime files ----
+.pid
+*.pid
+*.sock
+*.socket
+initial-admin-password
+
+# ---- Temporary files ----
+*.tmp
+*.temp
+.tmp/
+temp/
+.cache/
+
+# ---- Python updater artifacts ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ---- IDE / editor ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- OS files ----
+.DS_Store
+.AppleDouble
+Thumbs.db
+Desktop.ini
+
+# ---- Coverage / test output ----
+coverage/
+lcov.info
+*.profraw
+
+# ---- Local deployment overrides ----
+deploy/*.local
+deploy/*.override
+
